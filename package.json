@@ -1,0 +1,11 @@
+ {
+   "name": "ruc-hre-interview-workbench",
+   "version": "1.0.0",
+   "description": "Study workbench for RUC School of Ecology and Environment Human Resources and Environmental Economics graduate interview",
+   "scripts": {
+     "start": "npx serve . -l 8080 --single",
+     "dev": "npx serve . -l 8080 --single"
+   },
+   "keywords": ["study", "interview", "economics", "ruc", "hre"],
+   "license": "MIT"
+ }

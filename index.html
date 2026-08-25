@@ -1,0 +1,237 @@
+ <!DOCTYPE html>
+ <html lang="zh-CN">
+ <head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>人大环院人资环保研面试工作台</title>
+   <link rel="stylesheet" href="styles.css">
+ </head>
+ <body>
+ <!--
+ DIRECTION CONTRACT
+ THESIS: A split-pane study workbench where reference material and practice surface share the viewport, refusing the flashcard-only default.
+ OWN-WORLD: Muted sage and slate palette, panel chrome, system type, clear hierarchy, drawn icons in one consistent stroke.
+ STORY: The user sees today's progress, picks a drill, practices with reference nearby, and tracks mastery across terms, passages, and interview Q&A.
+ FIRST VIEWPORT: A top header with title and progress stats, a left sidebar listing the four drill categories, a main stage showing the active drill card, and a bottom bar for import/export and reset.
+ FORM: Split-pane workbench / tool-panel layout; candidate 5 of grounded list; seed key 71bbf429; roll ran degraded with no challengers.
+ FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+ -->
+ 
+ <div class="app">
+   <header class="app-header">
+     <div class="brand">
+       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+       <h1>人大环院人资环保研面试工作台</h1>
+     </div>
+     <div class="stats" id="header-stats">
+       <div class="stat"><span class="stat-value" id="stat-terms">0/0</span><span class="stat-label">术语</span></div>
+       <div class="stat"><span class="stat-value" id="stat-passages">0/0</span><span class="stat-label">文段</span></div>
+       <div class="stat"><span class="stat-value" id="stat-qa">0/0</span><span class="stat-label">问答</span></div>
+       <div class="stat"><span class="stat-value" id="stat-streak">0</span><span class="stat-label">连续学习</span></div>
+     </div>
+   </header>
+ 
+   <div class="layout">
+     <nav class="sidebar" aria-label="学习模块">
+       <button class="nav-item is-active" data-tab="terms" aria-selected="true">
+         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+         <span>术语翻译</span>
+       </button>
+       <button class="nav-item" data-tab="passages" aria-selected="false">
+         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+         <span>文段翻译</span>
+       </button>
+       <button class="nav-item" data-tab="qa" aria-selected="false">
+         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+         <span>专业课问答</span>
+       </button>
+       <button class="nav-item" data-tab="progress" aria-selected="false">
+         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+         <span>学习进度</span>
+       </button>
+     </nav>
+ 
+     <main class="stage">
+       <!-- Terms -->
+       <section class="panel is-active" id="panel-terms" aria-labelledby="tab-terms">
+         <div class="panel-header">
+           <h2>术语翻译</h2>
+           <div class="panel-actions">
+             <button class="btn-secondary" id="btn-add-term">添加术语</button>
+             <button class="btn-ghost" id="btn-shuffle-terms">换一批</button>
+           </div>
+         </div>
+         <div class="panel-toolbar">
+           <label class="toggle">
+             <input type="checkbox" id="terms-filter-mastered">
+             <span>隐藏已掌握</span>
+           </label>
+           <select id="terms-category" class="select">
+             <option value="all">全部分类</option>
+           </select>
+         </div>
+         <div class="drill-card" id="term-card">
+           <div class="drill-meta">
+             <span class="badge" id="term-category">分类</span>
+             <span class="drill-counter" id="term-counter">1 / 20</span>
+           </div>
+           <div class="drill-prompt" id="term-prompt">加载中…</div>
+           <div class="drill-answer is-hidden" id="term-answer"></div>
+           <div class="drill-actions">
+             <button class="btn-primary" id="btn-reveal-term">显示译文</button>
+             <button class="btn-success is-hidden" id="btn-master-term">已掌握</button>
+             <button class="btn-warning is-hidden" id="btn-again-term">再练一次</button>
+             <button class="btn-ghost" id="btn-edit-term">编辑</button>
+             <button class="btn-danger" id="btn-delete-term">删除</button>
+           </div>
+         </div>
+         <div class="empty-state is-hidden" id="terms-empty">
+           <p>当前分类下没有术语，或已全部掌握。</p>
+           <button class="btn-secondary" id="btn-reset-terms-filter">重置筛选</button>
+         </div>
+       </section>
+ 
+       <!-- Passages -->
+       <section class="panel" id="panel-passages" aria-labelledby="tab-passages">
+         <div class="panel-header">
+           <h2>文段翻译与纠错</h2>
+           <div class="panel-actions">
+             <button class="btn-secondary" id="btn-add-passage">添加文段</button>
+             <button class="btn-ghost" id="btn-shuffle-passages">换一批</button>
+           </div>
+         </div>
+         <div class="panel-toolbar">
+           <label class="toggle">
+             <input type="checkbox" id="passages-filter-done">
+             <span>隐藏已完成</span>
+           </label>
+         </div>
+         <div class="drill-card split" id="passage-card">
+           <div class="drill-meta">
+             <span class="badge" id="passage-title">标题</span>
+             <span class="drill-counter" id="passage-counter">1 / 5</span>
+           </div>
+           <div class="source-text" id="passage-source">加载中…</div>
+           <label class="field-label" for="passage-user-input">你的翻译 / 纠错</label>
+           <textarea id="passage-user-input" class="text-input" rows="5" placeholder="在此输入你的翻译或指出原文问题…"></textarea>
+           <div class="drill-answer is-hidden" id="passage-reference"></div>
+           <div class="drill-actions">
+             <button class="btn-primary" id="btn-reveal-passage">显示参考译文</button>
+             <button class="btn-success is-hidden" id="btn-done-passage">标记完成</button>
+             <button class="btn-ghost is-hidden" id="btn-continue-passage">继续练习</button>
+             <button class="btn-ghost" id="btn-edit-passage">编辑</button>
+             <button class="btn-danger" id="btn-delete-passage">删除</button>
+           </div>
+         </div>
+         <div class="empty-state is-hidden" id="passages-empty">
+           <p>当前没有文段，或已全部完成。</p>
+           <button class="btn-secondary" id="btn-reset-passages-filter">重置筛选</button>
+         </div>
+       </section>
+ 
+       <!-- Q&A -->
+       <section class="panel" id="panel-qa" aria-labelledby="tab-qa">
+         <div class="panel-header">
+           <h2>专业课问答</h2>
+           <div class="panel-actions">
+             <button class="btn-secondary" id="btn-add-qa">添加问题</button>
+             <button class="btn-ghost" id="btn-shuffle-qa">换一批</button>
+           </div>
+         </div>
+         <div class="panel-toolbar">
+           <label class="toggle">
+             <input type="checkbox" id="qa-filter-mastered">
+             <span>隐藏已掌握</span>
+           </label>
+           <select id="qa-category" class="select">
+             <option value="all">全部分类</option>
+           </select>
+         </div>
+         <div class="drill-card" id="qa-card">
+           <div class="drill-meta">
+            <span class="badge" id="qa-cat">分类</span>
+             <span class="drill-counter" id="qa-counter">1 / 10</span>
+           </div>
+           <div class="drill-prompt" id="qa-question">加载中…</div>
+           <div class="drill-answer is-hidden" id="qa-answer"></div>
+           <div class="drill-actions">
+             <button class="btn-primary" id="btn-reveal-qa">显示参考答案</button>
+             <button class="btn-success is-hidden" id="btn-master-qa">已掌握</button>
+             <button class="btn-warning is-hidden" id="btn-again-qa">再练一次</button>
+             <button class="btn-ghost" id="btn-edit-qa">编辑</button>
+             <button class="btn-danger" id="btn-delete-qa">删除</button>
+           </div>
+         </div>
+         <div class="empty-state is-hidden" id="qa-empty">
+           <p>当前分类下没有问题，或已全部掌握。</p>
+           <button class="btn-secondary" id="btn-reset-qa-filter">重置筛选</button>
+         </div>
+       </section>
+ 
+       <!-- Progress -->
+       <section class="panel" id="panel-progress" aria-labelledby="tab-progress">
+         <div class="panel-header">
+           <h2>学习进度</h2>
+         </div>
+         <div class="progress-grid">
+           <div class="progress-card">
+             <span class="progress-value" id="progress-terms">0%</span>
+             <span class="progress-label">术语掌握率</span>
+           </div>
+           <div class="progress-card">
+             <span class="progress-value" id="progress-passages">0%</span>
+             <span class="progress-label">文段完成率</span>
+           </div>
+           <div class="progress-card">
+             <span class="progress-value" id="progress-qa">0%</span>
+             <span class="progress-label">问答掌握率</span>
+           </div>
+           <div class="progress-card">
+             <span class="progress-value" id="progress-streak">0</span>
+             <span class="progress-label">连续学习天数</span>
+           </div>
+         </div>
+         <div class="progress-detail">
+           <h3>分类掌握情况</h3>
+           <div id="progress-by-category"></div>
+         </div>
+         <div class="data-actions">
+           <h3>数据管理</h3>
+           <p>学习进度保存在当前浏览器中。你可以导出备份，或导入之前的进度。</p>
+          <div class="button-row">
+            <button class="btn-secondary" id="btn-export">导出进度 (JSON)</button>
+            <button class="btn-secondary" id="btn-import">导入进度 (JSON)</button>
+            <button class="btn-danger" id="btn-reset">重置所有进度</button>
+          </div>
+          <input type="file" id="import-file" class="is-hidden" accept="application/json">
+          <p class="form-hint" style="margin-top:0.75rem">有笔面经文件？可用“导入自定义内容”批量合并术语、文段和问答，不会覆盖已有学习进度。</p>
+          <div class="button-row">
+            <button class="btn-secondary" id="btn-import-content">导入自定义内容 (JSON)</button>
+          </div>
+          <input type="file" id="import-content-file" class="is-hidden" accept="application/json">
+        </div>
+      </section>
+     </main>
+   </div>
+ </div>
+ 
+ <!-- Modal -->
+ <div class="modal is-hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+   <div class="modal-backdrop"></div>
+   <div class="modal-card">
+     <div class="modal-header">
+       <h3 id="modal-title">编辑</h3>
+       <button class="modal-close" id="modal-close" aria-label="关闭">×</button>
+     </div>
+     <div class="modal-body" id="modal-body"></div>
+     <div class="modal-footer">
+       <button class="btn-ghost" id="modal-cancel">取消</button>
+       <button class="btn-primary" id="modal-save">保存</button>
+     </div>
+   </div>
+ </div>
+ 
+ <script src="data.js"></script>
+ <script src="app.js"></script>
+ </body>
+ </html>

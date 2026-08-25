@@ -1,0 +1,28 @@
+{
+  "terms": [
+    {
+      "direction": "both",
+      "term": "示例术语",
+      "id": "t_custom_1",
+      "translation": "example term",
+      "category": "示例分类"
+    }
+  ],
+  "qa": [
+    {
+      "category": "示例分类",
+      "question": "示例问题？",
+      "id": "q_custom_1",
+      "answer": "示例答案。"
+    }
+  ],
+  "passages": [
+    {
+      "source": "这是一段示例原文，可中可英。",
+      "title": "示例文段",
+      "id": "p_custom_1",
+      "reference": "This is a sample reference translation."
+    }
+  ],
+  "_note": "这个文件是自定义内容导入模板。你可以把笔面经整理成 terms（术语）、passages（文段）、qa（问答）三类，点击工作台里的“导入自定义内容 (JSON)”合并到现有题库。相同 id 会覆盖已有条目，不填 id 会自动生成。"
+}
